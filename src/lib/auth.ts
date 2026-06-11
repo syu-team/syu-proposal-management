@@ -25,13 +25,17 @@ function encode(data: { userId: number; role: Role }): string {
 }
 
 function decode(value: string): { userId: number; role: Role } | null {
-  const parts = value.split('.')
-  if (parts.length !== 2) return null
-  const [payload, hmac] = parts
-  const expected = sign(payload)
-  // constant-time comparison
-  if (!crypto.timingSafeEqual(Buffer.from(hmac), Buffer.from(expected))) return null
   try {
+    const parts = value.split('.')
+    if (parts.length !== 2) return null
+    const [payload, hmac] = parts
+    const expected = sign(payload)
+    const hmacBuf = Buffer.from(hmac)
+    const expectedBuf = Buffer.from(expected)
+    // Guard against length mismatch — timingSafeEqual throws if lengths differ
+    if (hmacBuf.length !== expectedBuf.length) return null
+    // constant-time comparison
+    if (!crypto.timingSafeEqual(hmacBuf, expectedBuf)) return null
     return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
   } catch {
     return null
@@ -51,6 +55,7 @@ export async function createSession(user: { id: number; role: Role }): Promise<v
   const cookieStore = await cookies()
   cookieStore.set(COOKIE_NAME, value, {
     httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
     maxAge: MAX_AGE,
@@ -84,6 +89,7 @@ export async function destroySession(): Promise<void> {
   const cookieStore = await cookies()
   cookieStore.set(COOKIE_NAME, '', {
     httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
     maxAge: 0,

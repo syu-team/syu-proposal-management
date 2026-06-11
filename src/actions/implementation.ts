@@ -110,9 +110,10 @@ export async function saveProgress(
           data: { status: 'COMPLETED' },
         })
 
-        // Create reward if not already exists
+        // Create reward if not already exists — re-read inside tx to avoid TOCTOU
         const grade = proposal.review?.grade
-        if (grade && !proposal.reward) {
+        const existingReward = await tx.reward.findUnique({ where: { proposalId: id } })
+        if (grade && !existingReward) {
           await tx.reward.create({
             data: {
               proposalId: id,
