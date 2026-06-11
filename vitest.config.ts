@@ -4,7 +4,10 @@ import path from 'path'
 export default defineConfig({
   test: {
     environment: 'node',
-    include: ['tests/**/*.test.ts'],
+    // Default: unit tests only — no DB required.
+    // Integration tests (tests/integration/**) are run separately via:
+    //   npm run test:integration
+    include: ['tests/*.test.ts'],
   },
   resolve: {
     alias: {
