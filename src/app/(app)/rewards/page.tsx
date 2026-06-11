@@ -190,7 +190,7 @@ export default async function RewardsPage({
       {/* 개인별 현황 */}
       <div>
         <h2 className="text-base font-semibold text-gray-800 mb-2">개인별 현황</h2>
-        <div className="rounded-lg border bg-white overflow-hidden">
+        <div className="overflow-x-auto rounded-lg border bg-white">
           <Table>
             <TableHeader>
               <TableRow>
@@ -229,7 +229,7 @@ export default async function RewardsPage({
       {/* 부서별 현황 */}
       <div>
         <h2 className="text-base font-semibold text-gray-800 mb-2">부서별 현황</h2>
-        <div className="rounded-lg border bg-white overflow-hidden">
+        <div className="overflow-x-auto rounded-lg border bg-white">
           <Table>
             <TableHeader>
               <TableRow>
@@ -264,7 +264,7 @@ export default async function RewardsPage({
       {/* 포상 상세 */}
       <div>
         <h2 className="text-base font-semibold text-gray-800 mb-2">포상 상세</h2>
-        <div className="rounded-lg border bg-white overflow-hidden">
+        <div className="overflow-x-auto rounded-lg border bg-white">
           <Table>
             <TableHeader>
               <TableRow>

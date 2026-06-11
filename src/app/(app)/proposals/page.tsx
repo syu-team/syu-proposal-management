@@ -97,7 +97,7 @@ export default async function ProposalsPage({
         ))}
       </div>
 
-      <div className="rounded-lg border bg-white overflow-hidden">
+      <div className="overflow-x-auto rounded-lg border bg-white">
         <Table>
           <TableHeader>
             <TableRow>

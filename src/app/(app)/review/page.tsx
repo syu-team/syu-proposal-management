@@ -30,7 +30,7 @@ export default async function ReviewListPage() {
         <p className="text-sm text-gray-500 mt-1">심사 대기 및 진행 중인 제안 목록입니다.</p>
       </div>
 
-      <div className="rounded-lg border bg-white overflow-hidden">
+      <div className="overflow-x-auto rounded-lg border bg-white">
         <Table>
           <TableHeader>
             <TableRow>
