@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PROPOSER
+  REVIEWER
+  ADMIN
+}
+
+enum ProposalStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  ADOPTED
+  REJECTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum Decision {
+  ADOPTED
+  REJECTED
+}
+
+enum Grade {
+  S
+  A
+  B
+  C
+}
+
+enum RewardStatus {
+  PENDING
+  APPROVED
+  PAID
+}
+
+model Department {
+  id      Int      @id @default(autoincrement())
+  name    String   @unique
+  users   User[]
+  rewards Reward[]
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  employeeNo   String     @unique
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role       @default(PROPOSER)
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id])
+  proposals    Proposal[] @relation("proposer")
+  reviews      Review[]
+  rewards      Reward[]
+  createdAt    DateTime   @default(now())
+}
+
+model Proposal {
+  id             Int             @id @default(autoincrement())
+  proposerId     Int
+  proposer       User            @relation("proposer", fields: [proposerId], references: [id])
+  title          String
+  asIs           String
+  toBe           String
+  expectedEffect String
+  category       String          @default("기타")
+  status         ProposalStatus  @default(DRAFT)
+  review         Review?
+  implementation Implementation?
+  reward         Reward?
+  createdAt      DateTime        @default(now())
+  submittedAt    DateTime?
+  updatedAt      DateTime        @updatedAt
+}
+
+model Review {
+  id         Int      @id @default(autoincrement())
+  proposalId Int      @unique
+  proposal   Proposal @relation(fields: [proposalId], references: [id])
+  reviewerId Int
+  reviewer   User     @relation(fields: [reviewerId], references: [id])
+  decision   Decision
+  grade      Grade?
+  reason     String
+  reviewedAt DateTime @default(now())
+}
+
+model Implementation {
+  id           Int       @id @default(autoincrement())
+  proposalId   Int       @unique
+  proposal     Proposal  @relation(fields: [proposalId], references: [id])
+  progressNote String    @default("")
+  feedback     String    @default("")
+  startedAt    DateTime  @default(now())
+  completedAt  DateTime?
+}
+
+model Reward {
+  id            Int          @id @default(autoincrement())
+  proposalId    Int          @unique
+  proposal      Proposal     @relation(fields: [proposalId], references: [id])
+  userId        Int
+  user          User         @relation(fields: [userId], references: [id])
+  departmentId  Int
+  department    Department   @relation(fields: [departmentId], references: [id])
+  grade         Grade
+  amount        Int
+  payMonth      String
+  status        RewardStatus @default(PENDING)
+  gwApprovalRef String?
+  gwExpenseRef  String?
+  createdAt     DateTime     @default(now())
+}
