@@ -1,0 +1,33 @@
+# EC2 배포용 — 앱 + PostgreSQL 를 한 인스턴스에 함께 기동.
+# 실행:  docker compose --env-file .env.deploy up -d --build
+# (POSTGRES_*/DATABASE_URL/SESSION_SECRET 는 .env.deploy 에서 주입)
+services:
+  db:
+    image: postgres:16
+    container_name: syu-proposal-db
+    restart: unless-stopped
+    env_file:
+      - .env.deploy
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proposal -d proposal"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    image: syu-proposal-app
+    container_name: syu-proposal-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env.deploy
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

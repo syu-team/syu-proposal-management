@@ -92,3 +92,15 @@ npm test
 | `SESSION_SECRET` | 세션 쿠키 HMAC 서명 키 | `dev-secret-change-me` (프로덕션에서 반드시 변경) |
 
 `.env` 파일을 프로젝트 루트에 생성하여 설정하세요. 프로덕션 배포 시 `SESSION_SECRET`을 충분히 긴 무작위 문자열로 교체하는 것을 권장합니다.
+
+## 배포 (AWS EC2 + Docker Compose)
+
+앱과 PostgreSQL을 한 EC2 인스턴스에 docker-compose로 함께 기동합니다. 부팅 시 자동으로
+마이그레이션 적용 + (최초 1회) 시드가 수행됩니다.
+
+```bash
+cp .env.deploy.example .env.deploy   # 값 채우기 (POSTGRES_PASSWORD, DATABASE_URL, SESSION_SECRET)
+./deploy.sh                          # = git pull + docker compose up -d --build
+```
+
+자세한 절차는 **[DEPLOYMENT.md](DEPLOYMENT.md)** 참조.

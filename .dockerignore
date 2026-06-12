@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.pgdata
+.env
+.env.local
+.env.deploy
+npm-debug.log*
+docs
+files
+tests
+*.md
